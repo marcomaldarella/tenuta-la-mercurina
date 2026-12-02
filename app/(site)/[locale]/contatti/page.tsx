@@ -40,6 +40,22 @@ export default async function ContactsPage({
     pick(settings?.address, locale) ??
     'Tenuta Lamercurina\nVia Cascina San Marzano, 5\nPieve del Cairo, Pavia'
 
+  /* L'INDIRIZZO PORTA SU GOOGLE MAPS, E CI PORTA PER COORDINATE.
+     Formato ufficiale delle Maps URLs (api=1): il sistema operativo lo
+     riconosce e lo gira all'app Mappe sul telefono invece di aprire il
+     browser.
+     Perche' non la query testuale: l'indirizzo del CMS contiene DUE vie
+     ("Strada Provinciale Mede" e "Via Cascina San Marzano 5") e messe
+     insieme non risolvono — provato sul geocoder, zero risultati; e
+     "Tenuta Lamercurina" come luogo non esiste negli indici. In mezzo alle
+     risaie un risultato approssimato non e' un dettaglio: e' il cliente che
+     arriva altrove. Le coordinate sono quelle di Cascina San Marzano
+     (Pieve del Cairo, PV) e cadono sul posto.
+     Se un giorno la tenuta avra' una scheda Google sua, qui basta tornare a
+     `query=<nome>` oppure aggiungere query_place_id. */
+  const MAPS_COORDS = '45.0582250,8.7770086'
+  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${MAPS_COORDS}`
+
   const emailLink = settings?.email ? `mailto:${settings.email}` : '#'
   /* col link WhatsApp il numero apre la chat; senza, resta la chiamata */
   const phoneLink = settings?.whatsapp
@@ -114,8 +130,21 @@ export default async function ContactsPage({
       >
         <Logo className={styles.logo} />
       </Link>
-      <p
+      {/* l'indirizzo apre Google Maps: sul telefono il sistema passa la
+          ricerca all'app, da web si apre la scheda del posto. La query usa
+          l'indirizzo INTERO del CMS — compresa la riga col nome, che qui
+          sotto non si stampa perché lo dice gia' il logo: a Maps quel nome
+          serve, in mezzo alle risaie un civico da solo e' ambiguo. */}
+      <a
+        href={mapsHref}
+        target="_blank"
+        rel="noreferrer"
         className={`${styles.block} ${styles.body} ${styles.address}`}
+        aria-label={
+          locale === 'en'
+            ? 'Open the address in Google Maps'
+            : 'Apri l’indirizzo in Google Maps'
+        }
         data-match-source
       >
         {address
@@ -126,7 +155,7 @@ export default async function ContactsPage({
               {line}
             </span>
           ))}
-      </p>
+      </a>
       </LogoWidthMatch>
       </div>
     </main>
