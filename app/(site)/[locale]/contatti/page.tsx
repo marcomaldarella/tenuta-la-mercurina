@@ -40,21 +40,15 @@ export default async function ContactsPage({
     pick(settings?.address, locale) ??
     'Tenuta Lamercurina\nVia Cascina San Marzano, 5\nPieve del Cairo, Pavia'
 
-  /* L'INDIRIZZO PORTA SU GOOGLE MAPS, E CI PORTA PER COORDINATE.
-     Formato ufficiale delle Maps URLs (api=1): il sistema operativo lo
-     riconosce e lo gira all'app Mappe sul telefono invece di aprire il
-     browser.
-     Perche' non la query testuale: l'indirizzo del CMS contiene DUE vie
-     ("Strada Provinciale Mede" e "Via Cascina San Marzano 5") e messe
-     insieme non risolvono — provato sul geocoder, zero risultati; e
-     "Tenuta Lamercurina" come luogo non esiste negli indici. In mezzo alle
-     risaie un risultato approssimato non e' un dettaglio: e' il cliente che
-     arriva altrove. Le coordinate sono quelle di Cascina San Marzano
-     (Pieve del Cairo, PV) e cadono sul posto.
-     Se un giorno la tenuta avra' una scheda Google sua, qui basta tornare a
-     `query=<nome>` oppure aggiungere query_place_id. */
-  const MAPS_COORDS = '45.0582250,8.7770086'
-  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${MAPS_COORDS}`
+  /* L'INDIRIZZO PORTA SULLA SCHEDA GOOGLE DELLA TENUTA.
+     Dal 12/2026 la tenuta ha una sua scheda su Google Maps (prima non
+     esisteva negli indici e si puntava per sole coordinate, con il rischio
+     che in mezzo alle risaie un pin approssimato portasse il cliente
+     altrove). Il link usa il CID della scheda: apre la card del luogo —
+     nome, foto, recensioni, indicazioni — e su mobile lo intercetta l'app
+     Mappe. Il CID (decimale) viene dall'URL della scheda:
+     ...!1s0x47870f6fb8bddee9:0x12d6fccce1013a3e... → 0x12d6fccce1013a3e. */
+  const mapsHref = 'https://www.google.com/maps?cid=1357550294577265214'
 
   const emailLink = settings?.email ? `mailto:${settings.email}` : '#'
   /* col link WhatsApp il numero apre la chat; senza, resta la chiamata */
