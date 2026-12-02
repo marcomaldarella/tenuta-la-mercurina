@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import type { Locale } from '../lib/i18n'
-import { onlineLocales } from '../lib/i18n'
+import { localesForHost } from '../lib/i18n'
 import { t } from '../lib/l10n'
 import { navEntries, overlayRows } from '../lib/nav'
 import Logo from './Logo'
@@ -31,6 +31,18 @@ export default function Header({
   const [visible, setVisible] = useState(false) // overlay nel DOM
   const [shown, setShown] = useState(false) // overlay animato in posizione
   const headerRef = useRef<HTMLElement>(null)
+
+  /* LO SWITCH IT|EN SOLO IN ANTEPRIMA. Si decide qui, da client, guardando
+     l'host vero: così le pagine restano statiche — leggere gli header dal
+     server per una riga di menu renderebbe dinamico tutto il sito.
+     Si parte dalle lingue del dominio pubblico (solo IT, quindi niente
+     switch) e in anteprima lo switch COMPARE dopo l'idratazione: meglio che
+     mostrarlo e toglierlo, e sul dominio non appare mai. */
+  const [attive, setAttive] = useState(localesForHost(null))
+  useEffect(() => {
+    setAttive(localesForHost(window.location.hostname))
+  }, [])
+  const onlineLocales = attive
 
   useEffect(() => {
     setOpen(false)
